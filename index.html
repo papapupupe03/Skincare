@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ผู้ช่วยขายสกินแคร์ | Skincare AI Assistant</title>
+  <meta name="description" content="เว็บผู้ช่วยขายสกินแคร์: แชตบอต, ฟิลเตอร์สินค้า, ตะกร้า, แบบทดสอบสภาพผิว และตัวแนะนำรูทีนบำรุงผิว" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Ctext y='0.9em' font-size='60'%3E%F0%9F%8C%B8%3C/text%3E%3C/svg%3E">
+  <style>
+    :root{
+      --bg:#0f1115;
+      --panel:#151823;
+      --muted:#8690a3;
+      --text:#f6f7fb;
+      --brand:#6ee7b7;
+      --brand-2:#94b3ff;
+      --accent:#fbd38d;
+      --danger:#ff6b6b;
+      --ok:#22c55e;
+      --card:#11131b;
+      --stroke:#23283a;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+      --radius:16px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background: radial-gradient(1200px 800px at 80% -10%, rgba(148,179,255,.18), transparent 60%),
+                  radial-gradient(1200px 800px at -10% 110%, rgba(110,231,183,.12), transparent 60%), var(--bg);
+      color:var(--text);
+      font-family: ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Inter,"Noto Sans Thai",sans-serif;
+      line-height:1.5;
+    }
+    header{
+      position:sticky; top:0; z-index:50;
+      backdrop-filter:saturate(140%) blur(10px);
+      background:rgba(15,17,21,.6);
+      border-bottom:1px solid var(--stroke);
+    }
+    .wrap{max-width:1200px;margin:0 auto;padding:18px}
+    .row{display:flex;gap:18px;align-items:center;justify-content:space-between}
+    .brand{display:flex;gap:10px;align-items:center}
+    .logo{
+      width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
+      background:linear-gradient(135deg,var(--brand),var(--brand-2));
+      box-shadow:var(--shadow);
+      color:#0a0d14;font-weight:700
+    }
+    .brand h1{font-size:18px;margin:0}
+    .search{
+      flex:1;max-width:520px;display:flex;gap:10px
+    }
+    .search input{
+      flex:1;padding:12px 14px;border-radius:12px;border:1px solid var(--stroke);
+      background:var(--panel); color:var(--text); outline:none;
+    }
+    .search button,.btn{
+      padding:12px 14px;border-radius:12px;border:1px solid var(--stroke); background:var(--card);
+      color:var(--text); cursor:pointer
+    }
+    .pill{
+      border:1px solid var(--stroke);padding:6px 10px;border-radius:999px;font-size:12px;color:var(--muted)
+    }
+    main{max-width:1200px;margin:22px auto;padding:0 18px;display:grid;grid-template-columns: 320px 1fr 360px;gap:18px}
+    @media (max-width: 1100px){ main{grid-template-columns: 1fr} .desktop-only{display:none} }
+    /* Left: Assistant */
+    .assistant{
+      background:linear-gradient(180deg, rgba(148,179,255,.06), transparent 30%), var(--panel);
+      border:1px solid var(--stroke); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden;
+      display:flex;flex-direction:column;min-height:540px
+    }
+    .assistant header{
+      position:unset; backdrop-filter:none; background:transparent; border:0
+    }
+    .assistant-title{padding:14px 16px;border-bottom:1px solid var(--stroke);display:flex;align-items:center;gap:10px}
+    .assistant-title .dot{width:10px;height:10px;border-radius:999px;background:linear-gradient(135deg,var(--brand),var(--brand-2))}
+    .chat{
+      padding:16px;display:flex;flex-direction:column;gap:12px;overflow:auto;max-height:420px
+    }
+    .bubble{
+      max-width:85%;padding:12px 14px;border-radius:14px;border:1px solid var(--stroke); background:var(--card)
+    }
+    .bubble.me{margin-left:auto;background:#0b1220;border-color:#1d2440}
+    .chat input, .chat button{font-size:15px}
+    .composer{display:flex;gap:8px;padding:12px;border-top:1px solid var(--stroke);background:rgba(0,0,0,.15)}
+    .composer input{flex:1;padding:12px 14px;border-radius:12px;border:1px solid var(--stroke);background:var(--panel);color:var(--text)}
+    .composer button{border-radius:12px;border:1px solid var(--stroke);background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#0b1020;font-weight:700;cursor:pointer}
+    /* Middle: Catalog */
+    .catalog{
+      background:var(--panel);border:1px solid var(--stroke);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden
+    }
+    .catalog header{position:unset;background:transparent;border:0}
+    .catalog .toolbar{
+      padding:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-bottom:1px solid var(--stroke)
+    }
+    .filters{display:flex;flex-wrap:wrap;gap:10px}
+    select, .select{
+      padding:10px 12px;border-radius:12px;border:1px solid var(--stroke);background:var(--card);color:var(--text)
+    }
+    .grid{
+      display:grid;grid-template-columns: repeat(3, 1fr); gap:14px; padding:14px
+    }
+    @media (max-width: 1100px){ .grid{grid-template-columns: repeat(2,1fr)} }
+    @media (max-width: 640px){ .grid{grid-template-columns: 1fr} }
+    .card{
+      background:linear-gradient(180deg, rgba(110,231,183,.06), transparent 40%), var(--card);
+      border:1px solid var(--stroke);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:transform .1s ease, box-shadow .1s ease
+    }
+    .card:hover{transform:translateY(-2px); box-shadow:0 14px 26px rgba(0,0,0,.35)}
+    .card img{width:100%;aspect-ratio: 4/3;object-fit:cover}
+    .card .content{padding:12px;display:grid;gap:8px}
+    .price{font-weight:700}
+    .badges{display:flex;gap:6px;flex-wrap:wrap}
+    .badge{font-size:12px;border:1px solid var(--stroke);padding:4px 8px;border-radius:999px;color:var(--muted)}
+    .actions{margin-top:auto;display:flex;gap:8px}
+    .actions button{flex:1;border-radius:10px;border:1px solid var(--stroke);background:#0e1322;color:var(--text);padding:10px;cursor:pointer}
+    .actions button.primary{background:linear-gradient(135deg,var(--brand),var(--brand-2)); color:#0b1020;font-weight:700}
+    /* Right: Cart & Quiz */
+    .side{
+      display:flex;flex-direction:column;gap:18px
+    }
+    .panel{
+      background:var(--panel);border:1px solid var(--stroke);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden
+    }
+    .panel h3{margin:0;font-size:16px;padding:12px;border-bottom:1px solid var(--stroke)}
+    .cart-list{padding:12px;display:flex;flex-direction:column;gap:12px;max-height:320px;overflow:auto}
+    .cart-item{display:grid;grid-template-columns: 56px 1fr auto; gap:10px; align-items:center; border:1px dashed var(--stroke); border-radius:12px; padding:8px}
+    .cart-item img{width:56px;height:56px;border-radius:10px;object-fit:cover}
+    .qty{display:flex;gap:8px;align-items:center}
+    .qty button{width:28px;height:28px;border-radius:8px;border:1px solid var(--stroke);background:#0d1220;color:var(--text);cursor:pointer}
+    .total{display:flex;justify-content:space-between;padding:12px;border-top:1px solid var(--stroke)}
+    .checkout{padding:12px}
+    .checkout .btn{width:100%;background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#0b1020;font-weight:800}
+    .quiz{padding:12px;display:grid;gap:10px}
+    .quiz label{font-size:14px;color:var(--muted)}
+    .quiz .row{justify-content:flex-start}
+    .quiz button{margin-top:6px}
+    .muted{color:var(--muted)}
+    /* Modal */
+    dialog{
+      border:1px solid var(--stroke);border-radius:16px;background:var(--panel);color:var(--text);
+      box-shadow:var(--shadow);max-width:680px;width:96%
+    }
+    dialog::backdrop{background:rgba(0,0,0,.6)}
+    .modal-content{display:grid;grid-template-columns: 1fr 1fr; gap:14px}
+    .modal-content img{width:100%;border-radius:12px}
+    .modal-actions{display:flex;gap:8px}
+    @media (max-width: 640px){ .modal-content{grid-template-columns: 1fr} }
+    /* Helper */
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+    a.link{color:var(--brand-2);text-underline-offset:3px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="row">
+        <div class="brand" aria-label="แบรนด์">
+          <div class="logo" aria-hidden="true">✨</div>
+          <h1>Skincare Assistant <span class="pill">beta</span></h1>
+        </div>
+        <form class="search" id="searchForm" role="search" aria-label="ค้นหาสินค้า">
+          <input id="searchInput" type="search" placeholder="ค้นหาชื่อสินค้า / ส่วนผสม (เช่น niacinamide, vitamin C)" autocomplete="off" />
+          <button type="submit" aria-label="ค้นหา">ค้นหา</button>
+        </form>
+        <div class="desktop-only">
+          <span class="pill">ฟรีจัดส่ง ≥ ฿799</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Assistant -->
+    <section class="assistant" aria-label="ผู้ช่วยแนะนำสกินแคร์">
+      <div class="assistant-title">
+        <span class="dot" aria-hidden="true"></span>
+        <strong>ผู้ช่วยของลูกพี่</strong>
+        <span class="pill">ถามได้ทุกเรื่องผิว</span>
+      </div>
+      <div id="chat" class="chat" aria-live="polite"></div>
+      <form id="composer" class="composer" autocomplete="off">
+        <label class="sr-only" for="chatInput">พิมพ์ข้อความ</label>
+        <input id="chatInput" placeholder="พิมพ์คำถาม เช่น ผิวมัน-สิวอุดตัน ควรเริ่มยังไงดี?" />
+        <button type="submit">ส่ง</button>
+      </form>
+    </section>
+
+    <!-- Catalog -->
+    <section class="catalog" aria-label="แคตตาล็อกสินค้า">
+      <header class="toolbar">
+        <div class="filters" role="group" aria-label="ตัวกรอง">
+          <select id="skinType">
+            <option value="">สภาพผิว (ทั้งหมด)</option>
+            <option>ผิวมัน</option>
+            <option>ผิวแห้ง</option>
+            <option>ผสม</option>
+            <option>แพ้ง่าย</option>
+          </select>
+          <select id="concern">
+            <option value="">ปัญหาผิว (ทั้งหมด)</option>
+            <option>สิวอุดตัน</option>
+            <option>สิวอักเสบ</option>
+            <option>รูขุมขนกว้าง</option>
+            <option>รอยสิว/จุดด่างดำ</option>
+            <option>หมองคล้ำ</option>
+            <option>ริ้วรอย</option>
+            <option>ผิวแห้งลอก</option>
+            <option>ระคายเคืองง่าย</option>
+          </select>
+          <select id="budget">
+            <option value="">งบประมาณ</option>
+            <option value="low">≤ ฿300</option>
+            <option value="mid">฿301–฿800</option>
+            <option value="high">≥ ฿801</option>
+          </select>
+          <button class="btn" id="resetFilters" type="button">ล้างตัวกรอง</button>
+        </div>
+        <div class="muted">เลือกดูสินค้า หรือพิมพ์ถามผู้ช่วยด้านซ้าย 👉</div>
+      </header>
+      <div id="grid" class="grid" role="list"></div>
+    </section>
+
+    <!-- Side panels -->
+    <aside class="side">
+      <!-- Cart -->
+      <section class="panel" aria-label="ตะกร้าสินค้า">
+        <h3>ตะกร้า</h3>
+        <div id="cartList" class="cart-list" role="list"></div>
+        <div class="total">
+          <span>รวม</span>
+          <strong id="grandTotal">฿0</strong>
+        </div>
+        <div class="checkout">
+          <button class="btn" id="checkoutBtn" type="button">ชำระเงิน (เดโม)</button>
+          <div class="muted" style="margin-top:8px">* เดโม: ยังไม่ชำระเงินจริง</div>
+        </div>
+      </section>
+
+      <!-- Skin Quiz -->
+      <section class="panel" aria-label="แบบทดสอบสภาพผิว">
+        <h3>แบบทดสอบผิว (30 วิ)</h3>
+        <form id="quiz" class="quiz">
+          <div>
+            <label>สภาพผิว</label>
+            <div class="row">
+              <label><input type="radio" name="skin" value="ผิวมัน"> ผิวมัน</label>
+              <label><input type="radio" name="skin" value="ผิวแห้ง"> ผิวแห้ง</label>
+              <label><input type="radio" name="skin" value="ผสม"> ผสม</label>
+              <label><input type="radio" name="skin" value="แพ้ง่าย"> แพ้ง่าย</label>
+            </div>
+          </div>
+          <div>
+            <label>ปัญหาหลัก</label>
+            <div class="row">
+              <label><input type="checkbox" name="concern" value="สิวอุดตัน"> สิวอุดตัน</label>
+              <label><input type="checkbox" name="concern" value="สิวอักเสบ"> สิวอักเสบ</label>
+              <label><input type="checkbox" name="concern" value="รูขุมขนกว้าง"> รูขุมขนกว้าง</label>
+              <label><input type="checkbox" name="concern" value="รอยสิว/จุดด่างดำ"> รอยสิว/จุดด่างดำ</label>
+              <label><input type="checkbox" name="concern" value="หมองคล้ำ"> หมองคล้ำ</label>
+              <label><input type="checkbox" name="concern" value="ริ้วรอย"> ริ้วรอย</label>
+              <label><input type="checkbox" name="concern" value="ผิวแห้งลอก"> ผิวแห้งลอก</label>
+              <label><input type="checkbox" name="concern" value="ระคายเคืองง่าย"> ระคายเคืองง่าย</label>
+            </div>
+          </div>
+          <div>
+            <label>งบประมาณ</label>
+            <div class="row">
+              <label><input type="radio" name="budget" value="low"> ≤ ฿300</label>
+              <label><input type="radio" name="budget" value="mid"> ฿301–฿800</label>
+              <label><input type="radio" name="budget" value="high"> ≥ ฿801</label>
+            </div>
+          </div>
+          <button type="submit" class="btn">ขอคำแนะนำ</button>
+        </form>
+      </section>
+
+      <!-- Routine Tips -->
+      <section class="panel" aria-label="ทิปส์รูทีน">
+        <h3>รูทีนพื้นฐาน</h3>
+        <div class="quiz">
+          <div><strong>เช้า:</strong> ทำความสะอาด ➜ เซรั่ม/มอยส์เจอร์ไรเซอร์ ➜ กันแดด (SPF 50 PA++++)</div>
+          <div><strong>เย็น:</strong> ทำความสะอาด ➜ เซรั่มแก้ปัญหา ➜ มอยส์เจอร์ไรเซอร์</div>
+          <div class="muted">* ทากันแดดทุกวันช่วยลดรอย/ริ้วรอยได้ชัด</div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <!-- Product Modal -->
+  <dialog id="productModal" aria-labelledby="modalTitle">
+    <form method="dialog" style="margin:0">
+      <h3 id="modalTitle" style="margin:0 0 10px 0">รายละเอียดสินค้า</h3>
+      <div class="modal-content">
+        <img id="modalImg" alt="รูปสินค้า" />
+        <div>
+          <h2 id="modalName" style="margin:0 0 6px 0"></h2>
+          <div id="modalBadges" class="badges" style="margin-bottom:8px"></div>
+          <div id="modalPrice" class="price" style="margin-bottom:8px"></div>
+          <p id="modalDesc" class="muted"></p>
+          <div class="modal-actions" style="margin-top:12px">
+            <button class="btn" id="modalAdd" type="button">เพิ่มลงตะกร้า</button>
+            <button class="btn" value="cancel">ปิด</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <template id="cardTpl">
+    <article class="card" role="listitem">
+      <img alt="">
+      <div class="content">
+        <div class="badges"></div>
+        <h3 class="name"></h3>
+        <div class="muted mini"></div>
+        <div class="price"></div>
+        <div class="actions">
+          <button class="view">รายละเอียด</button>
+          <button class="primary add">ใส่ตะกร้า</button>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <template id="cartItemTpl">
+    <div class="cart-item" role="listitem">
+      <img alt="">
+      <div>
+        <div class="name" style="font-weight:600"></div>
+        <div class="muted mini"></div>
+        <div class="price"></div>
+      </div>
+      <div class="qty">
+        <button class="dec" aria-label="ลดจำนวน">−</button>
+        <span class="count">1</span>
+        <button class="inc" aria-label="เพิ่มจำนวน">+</button>
+      </div>
+    </div>
+  </template>
+
+  <script>
+    // ----- Mock Product Database -----
+    const PRODUCTS = [
+      {
+        id:'sc-001', name:'Gentle Gel Cleanser', price:259, brand:'GlowKind',
+        skin:['ผิวมัน','ผิวแห้ง','ผสม','แพ้ง่าย'], concern:['ระคายเคืองง่าย','หมองคล้ำ'],
+        hero:'Amino acid surfactant, pH 5.5', ingredients:['amino acid','glycerin','panthenol'],
+        img:'https://images.unsplash.com/photo-1582092723349-86919e87b3dd?q=80&w=1200&auto=format&fit=crop',
+        desc:'เจลล้างหน้าสูตรอ่อนโยน pH 5.5 ไม่ทำให้ผิวแห้งตึง เหมาะกับผิวแพ้ง่าย ใช้เช้า–เย็น'
+      },
+      {
+        id:'sc-002', name:'Daily SPF 50 PA++++', price:399, brand:'SunVeil',
+        skin:['ผิวมัน','ผสม','แพ้ง่าย'], concern:['รอยสิว/จุดด่างดำ','หมองคล้ำ'],
+        hero:'UV filters + Niacinamide 4%', ingredients:['niacinamide','uv filters'],
+        img:'https://images.unsplash.com/photo-1618477247222-acbdb0e159b3?q=80&w=1200&auto=format&fit=crop',
+        desc:'กันแดดเนื้อบางเบาไม่วอก ลดมันระหว่างวัน เสริมเกราะผิวด้วย Niacinamide'
+      },
+      {
+        id:'sc-003', name:'2% BHA Pore Serum', price:499, brand:'Clearix',
+        skin:['ผิวมัน','ผสม'], concern:['สิวอุดตัน','รูขุมขนกว้าง'],
+        hero:'Salicylic Acid 2% + Zinc', ingredients:['bha','salicylic acid','zinc'],
+        img:'https://images.unsplash.com/photo-1610562271230-5c8c5e2fd593?q=80&w=1200&auto=format&fit=crop',
+        desc:'ช่วยละลายสิวอุดตัน ลดการอักเสบ คุมมัน ใช้ 2–3 ครั้ง/สัปดาห์ (กลางคืน)'
+      },
+      {
+        id:'sc-004', name:'10% Niacinamide Booster', price:329, brand:'ToneUp Lab',
+        skin:['ผิวมัน','ผสม','ผิวแห้ง'], concern:['รอยสิว/จุดด่างดำ','รูขุมขนกว้าง','หมองคล้ำ'],
+        hero:'Niacinamide 10% + NAG', ingredients:['niacinamide','nag'],
+        img:'https://images.unsplash.com/photo-1591291621162-e1011c3d4036?q=80&w=1200&auto=format&fit=crop',
+        desc:'ลดรอยสิว คุมมัน และปรับสีผิวให้สม่ำเสมอ ใช้ได้เช้า–เย็น'
+      },
+      {
+        id:'sc-005', name:'Cica Barrier Moisturizer', price:549, brand:'CalmLeaf',
+        skin:['ผิวแห้ง','แพ้ง่าย','ผสม'], concern:['ระคายเคืองง่าย','ผิวแห้งลอก'],
+        hero:'Centella + Ceramide + Squalane', ingredients:['centella','ceramide','squalane'],
+        img:'https://images.unsplash.com/photo-1629198735660-558a7b5a32f2?q=80&w=1200&auto=format&fit=crop',
+        desc:'ฟื้นบาเรียผิว ลดแดง คงความชุ่มชื้นยาวนาน เหมาะกับคนผิวแห้ง/แพ้ง่าย'
+      },
+      {
+        id:'sc-006', name:'0.3% Retinal Night Serum', price:899, brand:'TimeFold',
+        skin:['ผิวมัน','ผิวแห้ง','ผสม'], concern:['ริ้วรอย','รอยสิว/จุดด่างดำ'],
+        hero:'Retinal 0.3% + Peptides', ingredients:['retinal','peptide'],
+        img:'https://images.unsplash.com/photo-1611930022073-b7a4ba5fcc07?q=80&w=1200&auto=format&fit=crop',
+        desc:'เร่งผลัดเซลล์ สร้างคอลลาเจนเนียนละเอียด เหมาะใช้กลางคืน สัปดาห์ละ 2–3 ครั้ง'
+      },
+      {
+        id:'sc-007', name:'Vitamin C 15% Bright', price:790, brand:'C-Glow',
+        skin:['ผิวมัน','ผิวแห้ง','ผสม'], concern:['หมองคล้ำ','รอยสิว/จุดด่างดำ'],
+        hero:'LAA 15% + Ferulic', ingredients:['vitamin c','laa','ferulic'],
+        img:'https://images.unsplash.com/photo-161193420803-97ca31d8fc87?q=80&w=1200&auto=format&fit=crop',
+        desc:'บูสต์ผิวใส ลดรอย จุดด่างดำ แนะนำใช้เช้า (พร้อมกันแดด) หรือกลางวันในที่ร่ม'
+      },
+      {
+        id:'sc-008', name:'HA Hydration Serum', price:299, brand:'HydraDrop',
+        skin:['ผิวแห้ง','ผสม','แพ้ง่าย'], concern:['ผิวแห้งลอก','ระคายเคืองง่าย'],
+        hero:'Multi-weight Hyaluronic + B5', ingredients:['hyaluronic','panthenol'],
+        img:'https://images.unsplash.com/photo-1629365930950-21c02e0d2acd?q=80&w=1200&auto=format&fit=crop',
+        desc:'กู้ผิวแห้ง เติมน้ำฉ่ำไว ใช้ร่วมกับกรดผลไม้/เรตินอล เพื่อลดการระคายเคือง'
+      },
+      {
+        id:'sc-009', name:'AHA Glow Toner 5%', price:350, brand:'Smoothie',
+        skin:['ผิวมัน','ผสม','ผิวแห้ง'], concern:['หมองคล้ำ','รอยสิว/จุดด่างดำ','รูขุมขนกว้าง'],
+        hero:'Glycolic + Lactic 5% pH 3.8', ingredients:['aha','glycolic','lactic'],
+        img:'https://images.unsplash.com/photo-1629196795694-753f8d80139a?q=80&w=1200&auto=format&fit=crop',
+        desc:'โทนเนอร์ผลัดเซลล์เบา ๆ ใช้ 2–3 ครั้ง/สัปดาห์ กลางคืน'
+      }
+    ];
+
+    // ----- State -----
+    const state = {
+      search:'',
+      filters:{ skin:'', concern:'', budget:'' },
+      cart: JSON.parse(localStorage.getItem('cart')||'{}') // {id: qty}
+    };
+
+    // ----- Utils -----
+    const fmt = n => '฿' + n.toLocaleString('th-TH');
+    const inBudget = (price, bucket) => {
+      if(!bucket) return true;
+      if(bucket==='low') return price<=300;
+      if(bucket==='mid') return price>=301 && price<=800;
+      if(bucket==='high') return price>=801;
+    };
+    const scrollToTop = el => el.scrollTop = el.scrollHeight;
+
+    // ----- Render Catalog -----
+    const grid = document.getElementById('grid');
+    const cardTpl = document.getElementById('cardTpl');
+    function renderCatalog(){
+      grid.innerHTML = '';
+      const q = state.search.trim().toLowerCase();
+      const list = PRODUCTS.filter(p=>{
+        const qHit = !q || [p.name,p.brand,p.hero,...p.ingredients].join(' ').toLowerCase().includes(q);
+        const skinHit = !state.filters.skin || p.skin.includes(state.filters.skin);
+        const concernHit = !state.filters.concern || p.concern.includes(state.filters.concern);
+        const budgetHit = inBudget(p.price, state.filters.budget);
+        return qHit && skinHit && concernHit && budgetHit;
+      });
+      if(list.length===0){
+        const empty = document.createElement('div');
+        empty.className='muted';
+        empty.style.padding='16px';
+        empty.textContent='ไม่พบสินค้า ตรงกับการค้นหา/ตัวกรอง ลองปรับใหม่ดูนะ';
+        grid.append(empty);
+        return;
+      }
+      for(const p of list){
+        const card = cardTpl.content.firstElementChild.cloneNode(true);
+        const img = card.querySelector('img');
+        img.src = p.img; img.alt = p.name;
+        card.querySelector('.name').textContent = p.name;
+        card.querySelector('.mini').textContent = `${p.brand} • ${p.hero}`;
+        card.querySelector('.price').textContent = fmt(p.price);
+        const badges = card.querySelector('.badges');
+        [...new Set([ ...p.skin.slice(0,1), ...p.concern.slice(0,1) ])].forEach(b=>{
+          const span = document.createElement('span'); span.className='badge'; span.textContent=b; badges.append(span);
+        });
+        card.querySelector('.view').addEventListener('click',()=>openModal(p));
+        card.querySelector('.add').addEventListener('click',()=>addToCart(p.id));
+        grid.append(card);
+      }
+    }
+
+    // ----- Modal -----
+    const modal = document.getElementById('productModal');
+    function openModal(p){
+      document.getElementById('modalImg').src = p.img;
+      document.getElementById('modalName').textContent = p.name;
+      document.getElementById('modalPrice').textContent = fmt(p.price);
+      document.getElementById('modalDesc').textContent = p.desc + ' ส่วนผสมหลัก: ' + p.ingredients.join(', ');
+      const badges = document.getElementById('modalBadges');
+      badges.innerHTML='';
+      [...p.skin, ...p.concern].slice(0,6).forEach(b=>{
+        const span=document.createElement('span'); span.className='badge'; span.textContent=b; badges.append(span);
+      });
+      document.getElementById('modalAdd').onclick = ()=>{ addToCart(p.id); modal.close(); };
+      modal.showModal();
+    }
+
+    // ----- Cart -----
+    const cartList = document.getElementById('cartList');
+    const cartItemTpl = document.getElementById('cartItemTpl');
+    const grandTotal = document.getElementById('grandTotal');
+
+    function saveCart(){
+      localStorage.setItem('cart', JSON.stringify(state.cart));
+    }
+
+    function cartItems(){
+      return Object.entries(state.cart).map(([id,qty])=>{
+        const p = PRODUCTS.find(x=>x.id===id);
+        return { ...p, qty };
+      });
+    }
+
+    function addToCart(id, n=1){
+      state.cart[id] = (state.cart[id]||0) + n;
+      renderCart();
+      toast('เพิ่มลงตะกร้าแล้ว!');
+    }
+
+    function changeQty(id,delta){
+      state.cart[id] = Math.max(0, (state.cart[id]||0)+delta);
+      if(state.cart[id]===0) delete state.cart[id];
+      renderCart();
+    }
+
+    function renderCart(){
+      cartList.innerHTML = '';
+      const items = cartItems();
+      let total = 0;
+      if(items.length===0){
+        const empty = document.createElement('div');
+        empty.className='muted';
+        empty.textContent='ตะกร้าว่างจ้า ~';
+        empty.style.padding='8px';
+        cartList.append(empty);
+      }else{
+        for(const it of items){
+          const row = cartItemTpl.content.firstElementChild.cloneNode(true);
+          const img = row.querySelector('img'); img.src = it.img; img.alt = it.name;
+          row.querySelector('.name').textContent = it.name;
+          row.querySelector('.mini').textContent = `${it.brand}`;
+          row.querySelector('.price').textContent = fmt(it.price * it.qty);
+          row.querySelector('.count').textContent = it.qty;
+          row.querySelector('.inc').onclick = ()=>changeQty(it.id, +1);
+          row.querySelector('.dec').onclick = ()=>changeQty(it.id, -1);
+          cartList.append(row);
+          total += it.price * it.qty;
+        }
+      }
+      grandTotal.textContent = fmt(total);
+      saveCart();
+    }
+
+    // ----- Assistant (rule-based mini bot) -----
+    const chat = document.getElementById('chat');
+    function say(text, who='bot'){
+      const b = document.createElement('div');
+      b.className = 'bubble' + (who==='me' ? ' me' : '');
+      b.innerHTML = text;
+      chat.append(b);
+      scrollToTop(chat);
+    }
+
+    // Seed welcome
+    say('สวัสดี เราคือผู้ช่วยสกินแคร์ของลูกพี่ 🌸<br>พิมพ์อาการ/เป้าหมาย เช่น <em>ผิวมัน สิวอุดตัน</em> หรือใช้ <a class="link" href="#quiz">แบบทดสอบ</a> ด้านขวาได้เลย!');
+
+    const rules = [
+      { key:/กันแดด|แดด|spf/i, reply:()=>recommend(p=>p.name.toLowerCase().includes('spf')) },
+      { key:/สิวอุดตัน|อุดตัน|หัวดำ/i, reply:()=>recommend(p=>p.concern.includes('สิวอุดตัน')) },
+      { key:/สิวอักเสบ/i, reply:()=>recommend(p=>p.concern.includes('สิวอักเสบ')) },
+      { key:/รูขุมขน|pore/i, reply:()=>recommend(p=>p.concern.includes('รูขุมขนกว้าง')) },
+      { key:/รอยสิว|ด่างดำ|จุดด่าง/i, reply:()=>recommend(p=>p.concern.includes('รอยสิว/จุดด่างดำ')) },
+      { key:/หมอง|โทนผิว|กระจ่าง/i, reply:()=>recommend(p=>p.concern.includes('หมองคล้ำ')) },
+      { key:/แห้ง|ลอก|ชุ่มชื้น|ชุ่ม/i, reply:()=>recommend(p=>p.concern.includes('ผิวแห้งลอก') || p.skin.includes('ผิวแห้ง')) },
+      { key:/ริ้วรอย|anti[-\s]?aging|แก่/i, reply:()=>recommend(p=>p.concern.includes('ริ้วรอย')) },
+      { key:/รูทีน|เริ่มยังไง|เริ่มต้น/i, reply:()=>say('เริ่มแบบพื้นฐาน: <br>เช้า ➜ คลีนเซอร์ → มอยส์เจอร์ → กันแดด SPF50<br>เย็น ➜ คลีนเซอร์ → เซรั่มแก้ปัญหา → มอยส์เจอร์<br><span class="muted">อย่าลืมทากันแดดทุกเช้านะ</span>') },
+      { key:/เรติน|retin/i, reply:()=>recommend(p=>/retin/i.test(p.hero) || p.ingredients.includes('retinal')) },
+      { key:/ไวท์เทนนิ่ง|ขาว|vitamin\s?c|วิตามินซี/i, reply:()=>recommend(p=>p.ingredients.includes('vitamin c')) },
+    ];
+
+    function recommend(predicate){
+      const picks = PRODUCTS.filter(predicate).slice(0,3);
+      if(picks.length===0){ say('ยังไม่มีตัวที่ตรงเป๊ะ ลองบอกเพิ่มเรื่องสภาพผิว/งบประมาณได้นะ'); return; }
+      let html = 'แนะนำสำหรับลูกพี่:';
+      html += '<ul style="margin:8px 0 0 18px;">' + picks.map(p=>`<li><strong>${p.name}</strong> (${p.brand}) – ${fmt(p.price)} <button data-add="${p.id}" class="btn" style="padding:2px 8px;margin-left:6px">ใส่ตะกร้า</button></li>`).join('') + '</ul>';
+      say(html);
+      // attach quick add handlers
+      setTimeout(()=>{
+        document.querySelectorAll('button[data-add]').forEach(btn=>{
+          btn.onclick = ()=>addToCart(btn.getAttribute('data-add'));
+        });
+      },0);
+    }
+
+    document.getElementById('composer').addEventListener('submit', e=>{
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if(!text) return;
+      say(text,'me');
+      input.value='';
+      const rule = rules.find(r=>r.key.test(text));
+      if(rule){ rule.reply(); return; }
+      // Fallback: parse quick signals
+      const wants = { skin: /(มัน|แห้ง|ผสม|แพ้ง่าย)/.exec(text)?.[0], budget: /(ต่ำ|ถูก|ไม่เกิน\s*\d+|≤?\s*\d+)/i.test(text) };
+      if(/เริ่ม|เริ่มต้น|begin/i.test(text)) { rules.find(r=>/เริ่มยังไง/ .test(r.key)).reply(); return; }
+      if(/แนะนำ|recommend|มีตัวไหนดี/i.test(text)) { recommend(()=>true); return; }
+      say('รับทราบ~ ถ้าเล่าให้เราฟังว่า <em>สภาพผิว</em> กับ <em>ปัญหาหลัก</em> คืออะไร เดี๋ยวจัดลิสต์ให้เลย หรือกดทำแบบทดสอบทางขวาได้เลยน้า ✨');
+    });
+
+    // ----- Search & Filters -----
+    document.getElementById('searchForm').addEventListener('submit', e=>{
+      e.preventDefault();
+      state.search = document.getElementById('searchInput').value;
+      renderCatalog();
+    });
+    document.getElementById('skinType').addEventListener('change', e=>{ state.filters.skin=e.target.value; renderCatalog(); });
+    document.getElementById('concern').addEventListener('change', e=>{ state.filters.concern=e.target.value; renderCatalog(); });
+    document.getElementById('budget').addEventListener('change', e=>{ state.filters.budget=e.target.value; renderCatalog(); });
+    document.getElementById('resetFilters').addEventListener('click', ()=>{
+      state.search=''; document.getElementById('searchInput').value='';
+      state.filters={skin:'',concern:'',budget:''};
+      document.getElementById('skinType').value='';
+      document.getElementById('concern').value='';
+      document.getElementById('budget').value='';
+      renderCatalog();
+    });
+
+    // ----- Quiz -> Recommendations -----
+    document.getElementById('quiz').addEventListener('submit', e=>{
+      e.preventDefault();
+      const skin = (new FormData(e.target)).get('skin');
+      const budget = (new FormData(e.target)).get('budget');
+      const concerns = Array.from(document.querySelectorAll('input[name="concern"]:checked')).map(x=>x.value);
+      if(!skin && concerns.length===0){ say('เลือกอย่างน้อย 1 อย่างในแบบทดสอบก่อนน้า'); return; }
+      const picks = PRODUCTS.filter(p=>{
+        const skinHit = !skin || p.skin.includes(skin);
+        const concernHit = concerns.length===0 || concerns.some(c=>p.concern.includes(c));
+        const budgetHit = inBudget(p.price, budget);
+        return skinHit && concernHit && budgetHit;
+      }).slice(0,4);
+      if(picks.length===0){ say('ยังไม่เจอที่ตรง ขอเพิ่มงบ/เปลี่ยนปัญหาผิวดูอีกนิด'); return; }
+      let html = `สรุปผลสำหรับผิว <strong>${skin||'ทุกแบบ'}</strong>${concerns.length? ' • โฟกัส: '+concerns.join(', ') : ''}`;
+      html += '<ol style="margin:8px 0 0 18px;">' + picks.map(p=>`<li><strong>${p.name}</strong> – ${p.hero} — ${fmt(p.price)} <button data-add="${p.id}" class="btn" style="padding:2px 8px;margin-left:6px">ใส่ตะกร้า</button></li>`).join('') + '</ol>';
+      say(html);
+      setTimeout(()=>document.querySelectorAll('button[data-add]').forEach(b=>b.onclick=()=>addToCart(b.dataset.add)),0);
+    });
+
+    // ----- Checkout demo -----
+    document.getElementById('checkoutBtn').addEventListener('click', ()=>{
+      if(Object.keys(state.cart).length===0){ toast('ตะกร้าว่างจ้า'); return; }
+      const items = cartItems().map(it=>`${it.name} x${it.qty}`).join(', ');
+      alert('เดโมชำระเงิน\\n\\nรายการ: '+items+'\\nรวม '+grandTotal.textContent+'\\n\\n(ในของจริงจะพาไปหน้าชำระเงิน)');
+    });
+
+    // ----- Toast -----
+    function toast(msg){
+      const t = document.createElement('div');
+      t.textContent = msg;
+      t.style.position='fixed'; t.style.bottom='20px'; t.style.left='50%'; t.style.transform='translateX(-50%)';
+      t.style.background='linear-gradient(135deg,var(--brand),var(--brand-2))';
+      t.style.color='#0b1020'; t.style.padding='10px 14px'; t.style.borderRadius='12px'; t.style.boxShadow='var(--shadow)';
+      t.style.zIndex=100; document.body.append(t);
+      setTimeout(()=>t.remove(),1800);
+    }
+
+    // ----- Init -----
+    renderCatalog();
+    renderCart();
+
+    // Accessibility niceties for <dialog>
+    modal.addEventListener('close', ()=> document.activeElement?.blur());
+    window.addEventListener('keydown', e=>{
+      if(e.key==='Escape' && modal.open) modal.close();
+    });
+  </script>
+</body>
+</html>
